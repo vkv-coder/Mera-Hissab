@@ -626,7 +626,6 @@
 // ═══════════════════════════════════
 //  CONFIG — change PIN and keys here
 // ═══════════════════════════════════
-const ADMIN_PIN = '1234'; // ← CHANGE THIS to your secret PIN
 const SUPA_URL  = 'https://jqqnnkzozjskziaizajg.supabase.co';
 const SUPA_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpxcW5ua3pvempza3ppYWl6YWpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI5Mjk1ODAsImV4cCI6MjA4ODUwNTU4MH0.sEYeWnm0dvuw8bLSVnQhqmgV8LB-pELjpuVIa3Us1Gg';
 
@@ -659,8 +658,14 @@ function updateDots() {
   });
 }
 
-function checkPin() {
-  if (pinEntry === ADMIN_PIN) {
+async function checkPin() {
+  const res = await fetch('https://telegram-notify.unigoods2026.workers.dev/', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({action: 'checkMeraHissabPin', pin: pinEntry})
+  });
+  const data = await res.json();
+  if (data.valid) {
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('app').style.display = 'block';
     loadUsers();
