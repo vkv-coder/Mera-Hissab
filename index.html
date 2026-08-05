@@ -902,8 +902,8 @@ async function saveAccount(){
   }else{
     var cashId='cash-'+uid;
     var existing=state.accounts.find(function(a){return a.id===cashId;});
-    if(existing){await sb.from('mh_accounts').update({balance:bal}).eq('id',cashId);}
-    else{await sb.from('mh_accounts').insert({id:cashId,user_id:uid,type:'cash',name:'Cash',balance:bal});}
+    var cashRes=existing?await sb.from('mh_accounts').update({balance:bal}).eq('id',cashId):await sb.from('mh_accounts').insert({id:cashId,user_id:uid,type:'cash',name:'Cash',balance:bal});
+    if(cashRes.error){showToast('Error saving','error');return;}
     state.cashOnHand=bal;
   }
   showToast('Account saved! ☁️');document.getElementById('accName').value='';document.getElementById('accLast4').value='';document.getElementById('accBalance').value='';goBack();
@@ -1214,8 +1214,8 @@ async function markPaid(rid){
   }
   showToast(r.name+' paid ✅');
 }
-async function toggleReminder(rid){var u=state.user;if(!u)return;var r=state.reminders.find(function(x){return x.id===rid;});if(!r)return;var newActive=!r.active;await sb.from('mh_reminders').update({active:newActive}).eq('id',rid);state.reminders=state.reminders.map(function(x){return x.id===rid?Object.assign({},x,{active:newActive}):x;});renderReminders();}
-async function deleteReminder(rid){var u=state.user;if(!u)return;await sb.from('mh_reminders').delete().eq('id',rid);state.reminders=state.reminders.filter(function(r){return r.id!==rid;});showToast('Deleted');renderReminders();}
+async function toggleReminder(rid){var u=state.user;if(!u)return;var r=state.reminders.find(function(x){return x.id===rid;});if(!r)return;var newActive=!r.active;var{error}=await sb.from('mh_reminders').update({active:newActive}).eq('id',rid);if(error){showToast('Error: '+error.message,'error');return;}state.reminders=state.reminders.map(function(x){return x.id===rid?Object.assign({},x,{active:newActive}):x;});renderReminders();}
+async function deleteReminder(rid){var u=state.user;if(!u)return;var{error}=await sb.from('mh_reminders').delete().eq('id',rid);if(error){showToast('Error: '+error.message,'error');return;}state.reminders=state.reminders.filter(function(r){return r.id!==rid;});showToast('Deleted');renderReminders();}
 function renderReminders(){
   var due=dueReminders(),html='';
   var ym=getYM();
@@ -1281,7 +1281,8 @@ async function confirmPayEmi(){
 }
 async function deleteEmi(eid){
   var u=state.user;if(!u)return;
-  await sb.from('mh_emis').delete().eq('id',eid);
+  var{error}=await sb.from('mh_emis').delete().eq('id',eid);
+  if(error){showToast('Error: '+error.message,'error');return;}
   state.emis=state.emis.filter(function(e){return e.id!==eid;});
   showToast('EMI deleted');renderEmi();renderHome();
 }
