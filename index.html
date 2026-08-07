@@ -820,10 +820,14 @@ async function doEmailLogin(){
   }
   if(data&&data.user){
     state.user=data.user;
-    await loadOrCreateProfile(name,mobile);
-    await loadAllData();
-    go('s-home',true);
-    showToast('Welcome, '+(state.profile?state.profile.name:name)+'! ☁️');
+    try{
+      await loadOrCreateProfile(name,mobile);
+      await loadAllData();
+      go('s-home',true);
+      showToast('Welcome, '+(state.profile?state.profile.name:name)+'! ☁️');
+    }catch(e){
+      showToast('Signed in, but could not load your data: '+e.message,'error');
+    }
   }
 }
 async function loadOrCreateProfile(name,mobile){
@@ -1563,7 +1567,8 @@ function renderLoans(){
 // ── FAMILY MANAGEMENT ──
 async function renderFamily(){
   var u=state.user;if(!u||!state.profile)return;
-  var{data:members}=await sb.from('mh_users').select('id,name,email,is_family_head').eq('family_head_id',u.id);
+  var{data:members,error}=await sb.from('mh_users').select('id,name,email,is_family_head').eq('family_head_id',u.id);
+  if(error){document.getElementById('familyAddHint').textContent='⚠️ Could not load family members';return;}
   var currentCount=(members||[]).length;
   var maxMembers=3;
   var hint=document.getElementById('familyAddHint');
