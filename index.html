@@ -322,7 +322,7 @@ textarea.inp{resize:none;height:72px;}
       <div style="font-size:32px">👨‍👩‍👧</div>
       <div style="font-size:18px;font-weight:900;color:#2E7D32">Family Premium</div>
       <div style="font-size:13px;color:#90A4AE;margin-top:4px">Head + 3 members + Green theme</div>
-      <div style="background:#F1F8E9;border-radius:100px;padding:6px 20px;display:inline-block;margin-top:8px;font-size:22px;font-weight:900;color:#2E7D32">₹599 / year</div>
+      <div style="background:#F1F8E9;border-radius:100px;padding:6px 20px;display:inline-block;margin-top:8px;font-size:22px;font-weight:900;color:#2E7D32">₹499 / year</div>
     </div>
     <button onclick="startFamilyPayment()" style="width:100%;background:linear-gradient(135deg,#2E7D32,#43A047);border:none;border-radius:11px;padding:13px;color:#fff;font-size:15px;font-weight:800;cursor:pointer">👨‍👩‍👧 Go Family Premium</button>
   </div>
@@ -335,7 +335,7 @@ textarea.inp{resize:none;height:72px;}
     <div style="font-size:48px">👨‍👩‍👧</div>
     <div style="font-size:22px;font-weight:900;color:#fff;margin-top:10px">Family Premium</div>
     <div style="font-size:13px;color:rgba(255,255,255,0.8);margin-top:6px">Everything in Premium + Family features</div>
-    <div style="background:rgba(255,255,255,0.15);border-radius:100px;padding:6px 20px;display:inline-block;margin-top:10px;font-size:20px;font-weight:900;color:#CCFF90">₹599 / year</div>
+    <div style="background:rgba(255,255,255,0.15);border-radius:100px;padding:6px 20px;display:inline-block;margin-top:10px;font-size:20px;font-weight:900;color:#CCFF90">₹499 / year</div>
   </div>
   <div class="card" style="margin-top:12px">
     <div class="card-title" style="color:#2E7D32">What you get</div>
@@ -367,11 +367,11 @@ textarea.inp{resize:none;height:72px;}
       <div style="font-size:10px;color:#546E7A;padding:5px 0;border-top:1px solid #E8F5E9">Price/yr</div>
       <div style="font-size:10px;color:#2E7D32;padding:5px 0;border-top:1px solid #E8F5E9">₹0</div>
       <div style="font-size:10px;color:#C49000;font-weight:800;padding:5px 0;border-top:1px solid #E8F5E9">₹299</div>
-      <div style="font-size:10px;color:#2E7D32;font-weight:800;padding:5px 0;border-top:1px solid #E8F5E9">₹599</div>
+      <div style="font-size:10px;color:#2E7D32;font-weight:800;padding:5px 0;border-top:1px solid #E8F5E9">₹499</div>
     </div>
   </div>
   <div style="padding:0 12px 12px">
-    <button onclick="startFamilyPayment()" style="width:100%;background:linear-gradient(135deg,#2E7D32,#43A047);border:none;border-radius:11px;padding:15px;color:#fff;font-size:16px;font-weight:800;cursor:pointer">👨‍👩‍👧 Upgrade to Family — ₹599/year</button>
+    <button onclick="startFamilyPayment()" style="width:100%;background:linear-gradient(135deg,#2E7D32,#43A047);border:none;border-radius:11px;padding:15px;color:#fff;font-size:16px;font-weight:800;cursor:pointer">👨‍👩‍👧 Upgrade to Family — ₹499/year</button>
     <button class="btn-sec" onclick="goBack()" style="width:100%;margin-top:8px;text-align:center">Maybe later</button>
   </div>
 </div>
@@ -659,7 +659,7 @@ textarea.inp{resize:none;height:72px;}
 // ── RAZORPAY ──
 var RZP_KEY='rzp_live_SWaW0o2vM1Irpq';
 var PREMIUM_PRICE=29900;
-var FAMILY_PRICE=59900;
+var FAMILY_PRICE=49900;
 var FREE_PRICE=2900;
 
 // ── TRIAL LOGIC ──
@@ -1122,12 +1122,12 @@ function renderHome(){
     var daysLeft=getTrialDaysLeft();
     if(daysLeft>0){
       var trialColor=daysLeft<=2?'#D32F2F':'#E65100';
-      upgradeBanner='<div style="margin:8px 12px;background:#FFF3E0;border:1.5px solid #FFB74D;border-radius:14px;padding:10px 14px"><div style="font-size:11px;font-weight:900;color:'+trialColor+';margin-bottom:6px">⏳ Free Trial — '+daysLeft+' day'+(daysLeft===1?'':'s')+' left</div><div style="display:flex;gap:8px"><div style="flex:1;background:linear-gradient(135deg,#0D47A1,#1565C0);border-radius:10px;padding:10px;cursor:pointer;text-align:center" onclick="go(\'s-trial-expired\')"><div style="font-size:13px;font-weight:900;color:#fff">🔵 ₹29</div><div style="font-size:10px;color:rgba(255,255,255,0.85);font-weight:700">Lifetime</div></div><div style="flex:1;background:linear-gradient(135deg,#7B5A00,#C49000);border-radius:10px;padding:10px;cursor:pointer;text-align:center" onclick="go(\'s-upgrade\')"><div style="font-size:13px;font-weight:900;color:#fff">🌟 ₹299</div><div style="font-size:10px;color:rgba(255,255,255,0.85);font-weight:700">per year</div></div><div style="flex:1;background:linear-gradient(135deg,#2E7D32,#43A047);border-radius:10px;padding:10px;cursor:pointer;text-align:center" onclick="go(\'s-upgrade-family\')"><div style="font-size:13px;font-weight:900;color:#fff">👨‍👩‍👧 ₹599</div><div style="font-size:10px;color:rgba(255,255,255,0.85);font-weight:700">per year</div></div></div></div>';
+      upgradeBanner='<div style="margin:8px 12px;background:#FFF3E0;border:1.5px solid #FFB74D;border-radius:14px;padding:10px 14px"><div style="font-size:11px;font-weight:900;color:'+trialColor+';margin-bottom:6px">⏳ Free Trial — '+daysLeft+' day'+(daysLeft===1?'':'s')+' left</div><div style="display:flex;gap:8px"><div style="flex:1;background:linear-gradient(135deg,#0D47A1,#1565C0);border-radius:10px;padding:10px;cursor:pointer;text-align:center" onclick="go(\'s-trial-expired\')"><div style="font-size:13px;font-weight:900;color:#fff">🔵 ₹29</div><div style="font-size:10px;color:rgba(255,255,255,0.85);font-weight:700">Lifetime</div></div><div style="flex:1;background:linear-gradient(135deg,#7B5A00,#C49000);border-radius:10px;padding:10px;cursor:pointer;text-align:center" onclick="go(\'s-upgrade\')"><div style="font-size:13px;font-weight:900;color:#fff">🌟 ₹299</div><div style="font-size:10px;color:rgba(255,255,255,0.85);font-weight:700">per year</div></div><div style="flex:1;background:linear-gradient(135deg,#2E7D32,#43A047);border-radius:10px;padding:10px;cursor:pointer;text-align:center" onclick="go(\'s-upgrade-family\')"><div style="font-size:13px;font-weight:900;color:#fff">👨‍👩‍👧 ₹499</div><div style="font-size:10px;color:rgba(255,255,255,0.85);font-weight:700">per year</div></div></div></div>';
     }
   }else if(plan==='free_paid'){
     upgradeBanner='<div style="margin:8px 12px;display:flex;gap:8px"><div style="flex:1;background:#E3F2FD;border:1.5px solid #BBDEFB;border-radius:14px;padding:10px;text-align:center"><div style="font-size:11px;font-weight:900;color:#1565C0">🔵 Lifetime Access ✅</div></div><div style="flex:1;background:linear-gradient(135deg,#0D47A1,#1565C0);border-radius:14px;padding:10px;cursor:pointer;text-align:center" onclick="go(\'s-upgrade\')"><div style="font-size:11px;font-weight:900;color:#FFD700">⭐ Upgrade ₹299</div></div></div>';
   }else if(plan==='premium'){
-    upgradeBanner='<div style="margin:8px 12px;display:flex;gap:8px"><div style="flex:1;background:linear-gradient(135deg,#7B5A00,#C49000);border-radius:14px;padding:10px 16px;text-align:center"><div style="font-size:12px;font-weight:900;color:#fff">🌟 Premium Active</div></div><div style="flex:1;background:linear-gradient(135deg,#2E7D32,#43A047);border-radius:14px;padding:10px;cursor:pointer;text-align:center" onclick="go(\'s-upgrade-family\')"><div style="font-size:11px;font-weight:900;color:#CCFF90">👨‍👩‍👧 Go Family</div><div style="font-size:10px;color:rgba(255,255,255,0.8)">₹599/year</div></div></div>';
+    upgradeBanner='<div style="margin:8px 12px;display:flex;gap:8px"><div style="flex:1;background:linear-gradient(135deg,#7B5A00,#C49000);border-radius:14px;padding:10px 16px;text-align:center"><div style="font-size:12px;font-weight:900;color:#fff">🌟 Premium Active</div></div><div style="flex:1;background:linear-gradient(135deg,#2E7D32,#43A047);border-radius:14px;padding:10px;cursor:pointer;text-align:center" onclick="go(\'s-upgrade-family\')"><div style="font-size:11px;font-weight:900;color:#CCFF90">👨‍👩‍👧 Go Family</div><div style="font-size:10px;color:rgba(255,255,255,0.8)">₹499/year</div></div></div>';
   }else if(plan==='family'){
     upgradeBanner='<div style="margin:8px 12px;background:linear-gradient(135deg,#2E7D32,#43A047);border-radius:14px;padding:10px 16px;text-align:center"><div style="font-size:12px;font-weight:900;color:#CCFF90">👨‍👩‍👧 Family Premium Active'+(isFamilyHead()?' 👑 Head':'')+'</div></div>';
   }
