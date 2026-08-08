@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mera Hisaab — Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap');
 
@@ -524,27 +525,9 @@
   <div class="login-card">
     <div class="login-logo">MERA HISAAB</div>
     <div class="login-title">Admin Panel</div>
-    <div class="login-sub">Enter your 4-digit admin PIN</div>
-    <div class="pin-dots" id="pinDots">
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
-      <div class="pin-dot"></div>
-    </div>
-    <div class="numpad">
-      <button class="num-btn" onclick="addPin('1')">1</button>
-      <button class="num-btn" onclick="addPin('2')">2</button>
-      <button class="num-btn" onclick="addPin('3')">3</button>
-      <button class="num-btn" onclick="addPin('4')">4</button>
-      <button class="num-btn" onclick="addPin('5')">5</button>
-      <button class="num-btn" onclick="addPin('6')">6</button>
-      <button class="num-btn" onclick="addPin('7')">7</button>
-      <button class="num-btn" onclick="addPin('8')">8</button>
-      <button class="num-btn" onclick="addPin('9')">9</button>
-      <button class="num-btn del" onclick="delPin()">⌫</button>
-      <button class="num-btn" onclick="addPin('0')">0</button>
-      <button class="num-btn enter" onclick="checkPin()">GO</button>
-    </div>
+    <div class="login-sub">Enter admin password</div>
+    <input class="modal-input" type="password" id="adminPwInput" placeholder="Password" style="margin-bottom:14px" onkeydown="if(event.key==='Enter')checkPin()">
+    <button class="num-btn enter" style="width:100%;height:44px" onclick="checkPin()">ENTER</button>
     <div class="login-error" id="loginError"></div>
   </div>
 </div>
@@ -628,118 +611,54 @@
 // ═══════════════════════════════════
 const SUPA_URL  = 'https://jqqnnkzozjskziaizajg.supabase.co';
 const SUPA_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpxcW5ua3pvempza3ppYWl6YWpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI5Mjk1ODAsImV4cCI6MjA4ODUwNTU4MH0.sEYeWnm0dvuw8bLSVnQhqmgV8LB-pELjpuVIa3Us1Gg';
-
-// For writes — set up Supabase Edge Function URL here
-// Leave empty to disable write actions (view-only mode)
-const EDGE_FN_URL = ''; // e.g. 'https://jqqnnkzozjskziaizajg.supabase.co/functions/v1/admin-action'
-const EDGE_FN_SECRET = ''; // a secret token your edge function checks
+const sb = window.supabase.createClient(SUPA_URL, SUPA_ANON);
+const TRIAL_DAYS = 30;
 
 // ═══════════════════════════════════
-//  PIN LOGIN
+//  LOGIN
 // ═══════════════════════════════════
-let pinEntry = '';
-
-function addPin(d) {
-  if (pinEntry.length >= 4) return;
-  pinEntry += d;
-  updateDots();
-  if (pinEntry.length === 4) setTimeout(checkPin, 150);
-}
-
-function delPin() {
-  pinEntry = pinEntry.slice(0, -1);
-  updateDots();
-  document.getElementById('loginError').textContent = '';
-}
-
-function updateDots() {
-  document.querySelectorAll('.pin-dot').forEach((d, i) => {
-    d.classList.toggle('filled', i < pinEntry.length);
-  });
-}
+let adminPw = '';
 
 async function checkPin() {
-  const res = await fetch('https://telegram-notify.unigoods2026.workers.dev/', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({action: 'checkMeraHissabPin', pin: pinEntry})
-  });
-  const data = await res.json();
-  if (data.valid) {
+  const pw = document.getElementById('adminPwInput').value;
+  const { data, error } = await sb.rpc('mh_admin_list_users', { p_admin_password: pw });
+  if (!error && data) {
+    adminPw = pw;
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('app').style.display = 'block';
-    loadUsers();
+    allUsers = data;
+    renderSummary();
+    renderTable();
   } else {
-    document.getElementById('loginError').textContent = 'Incorrect PIN. Try again.';
-    pinEntry = '';
-    updateDots();
+    document.getElementById('loginError').textContent = 'Incorrect password. Try again.';
   }
 }
 
 function doLogout() {
-  pinEntry = '';
-  updateDots();
+  adminPw = '';
+  document.getElementById('adminPwInput').value = '';
   document.getElementById('loginError').textContent = '';
   document.getElementById('app').style.display = 'none';
   document.getElementById('loginScreen').style.display = 'flex';
 }
 
 // ═══════════════════════════════════
-//  SUPABASE FETCH
-// ═══════════════════════════════════
-async function sbGet(table, query = '') {
-  const url = `${SUPA_URL}/rest/v1/${table}?${query}`;
-  const res = await fetch(url, {
-    headers: {
-      'apikey': SUPA_ANON,
-      'Authorization': `Bearer ${SUPA_ANON}`,
-      'Content-Type': 'application/json',
-      'Accept-Profile': 'public',
-      'Content-Profile': 'public'
-    }
-  });
-  const text = await res.text();
-  if (!res.ok) throw new Error(text);
-  const data = JSON.parse(text);
-  console.log(`sbGet ${table}:`, data);
-  return data;
-}
-
-// For writes — calls Edge Function if configured, else shows error
-async function sbWrite(action, payload) {
-  if (!EDGE_FN_URL) {
-    showToast('Write actions require Edge Function setup', 'error');
-    return false;
-  }
-  const res = await fetch(EDGE_FN_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-admin-secret': EDGE_FN_SECRET
-    },
-    body: JSON.stringify({ action, payload })
-  });
-  if (!res.ok) { showToast('Action failed', 'error'); return false; }
-  return true;
-}
-
-// ═══════════════════════════════════
-//  LOAD USERS
+//  SUPABASE RPCs (SECURITY DEFINER, password-checked server-side)
 // ═══════════════════════════════════
 let allUsers = [];
 let currentFilter = 'all';
 let searchQuery = '';
 
 async function loadUsers() {
-  try {
-    const users = await sbGet('mh_users', 'select=*&order=created_at.desc');
-    allUsers = users;
-    renderSummary();
-    renderTable();
-  } catch(e) {
+  const { data, error } = await sb.rpc('mh_admin_list_users', { p_admin_password: adminPw });
+  if (error) {
     document.getElementById('userTable').innerHTML =
-      `<tr><td colspan="6"><div class="empty-state"><div class="icon">⚠️</div>Failed to load: ${e.message}</div></td></tr>`;
+      `<tr><td colspan="6"><div class="empty-state"><div class="icon">⚠️</div>Failed to load: ${error.message}</div></td></tr>`;
+    return;
   }
+  allUsers = data || [];
+  renderSummary();
+  renderTable();
 }
 
 function renderSummary() {
@@ -750,7 +669,7 @@ function renderSummary() {
     const plan = u.plan || 'free';
     if (plan === 'free') {
       if (u.trial_started_at) {
-        const trialEnd = new Date(new Date(u.trial_started_at).getTime() + 7*24*60*60*1000);
+        const trialEnd = new Date(new Date(u.trial_started_at).getTime() + (TRIAL_DAYS + (u.trial_extended_days||0))*24*60*60*1000);
         const daysLeft = Math.ceil((trialEnd - now) / (1000*60*60*24));
         if (daysLeft > 0) { trial++; if (daysLeft <= 2) expiringSoon.push({u, daysLeft}); }
         else free++;
@@ -889,8 +808,9 @@ function openUpgrade(id, name, currentPlan) {
     </div>`;
   document.getElementById('modalConfirm').onclick = async () => {
     const plan = document.getElementById('newPlan').value;
-    const ok = await sbWrite('upgrade', { id, plan });
-    if (ok) { showToast(`Plan updated to ${plan}`, 'success'); closeModal(); loadUsers(); }
+    const { error } = await sb.rpc('mh_admin_set_plan', { p_admin_password: adminPw, p_user_id: id, p_plan: plan });
+    if (error) { showToast('Action failed: ' + error.message, 'error'); return; }
+    showToast(`Plan updated to ${plan}`, 'success'); closeModal(); loadUsers();
   };
   openModal();
 }
@@ -905,29 +825,11 @@ function openExtend(id, name) {
     </div>`;
   document.getElementById('modalConfirm').onclick = async () => {
     const days = parseInt(document.getElementById('extDays').value);
-    const ok = await sbWrite('extend_trial', { id, days });
-    if (ok) { showToast(`Trial extended by ${days} days`, 'success'); closeModal(); loadUsers(); }
+    const { error } = await sb.rpc('mh_admin_extend_trial', { p_admin_password: adminPw, p_user_id: id, p_days: days });
+    if (error) { showToast('Action failed: ' + error.message, 'error'); return; }
+    showToast(`Trial extended by ${days} days`, 'success'); closeModal(); loadUsers();
   };
   openModal();
-}
-
-function openDeactivate(id, name) {
-  document.getElementById('modalTitle').textContent = 'Deactivate User';
-  document.getElementById('modalSub').textContent = `Are you sure you want to deactivate ${name}?`;
-  document.getElementById('modalBody').innerHTML = '';
-  const btn = document.getElementById('modalConfirm');
-  btn.className = 'btn btn-danger';
-  btn.textContent = 'Deactivate';
-  btn.onclick = async () => {
-    const ok = await sbWrite('deactivate', { id });
-    if (ok) { showToast('User deactivated', 'success'); closeModal(); loadUsers(); }
-  };
-  openModal();
-}
-
-async function doActivate(id, name) {
-  const ok = await sbWrite('activate', { id });
-  if (ok) { showToast(`${name} activated`, 'success'); loadUsers(); }
 }
 
 function openModal() { document.getElementById('modalOverlay').classList.add('open'); }

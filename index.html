@@ -295,7 +295,7 @@ textarea.inp{resize:none;height:72px;}
     </div>
   </div>
   <div style="padding:0 12px 12px">
-    <button class="btn-primary" onclick="startPayment()" style="font-size:16px;padding:15px">⭐ Upgrade Now — ₹299/year</button>
+    <button class="btn-primary" onclick="contactToPay('Premium','₹299/year')" style="font-size:16px;padding:15px">📧 Contact to Upgrade — ₹299/year</button>
     <button class="btn-sec" onclick="goBack()" style="width:100%;margin-top:8px;text-align:center">Maybe later</button>
   </div>
 </div>
@@ -316,7 +316,7 @@ textarea.inp{resize:none;height:72px;}
       <div style="background:#E3F2FD;border-radius:100px;padding:6px 20px;display:inline-block;margin-top:8px;font-size:22px;font-weight:900;color:#1565C0">₹29 — One Time</div>
       <div style="font-size:12px;color:#2E7D32;font-weight:800;margin-top:4px">Pay ₹29 and use for lifetime! 🎉</div>
     </div>
-    <button onclick="startFreePayment()" style="width:100%;background:linear-gradient(135deg,#0D47A1,#1565C0);border:none;border-radius:11px;padding:13px;color:#fff;font-size:15px;font-weight:800;cursor:pointer">Pay ₹29 — Lifetime Access</button>
+    <button onclick="contactToPay('Lifetime','₹29 one-time')" style="width:100%;background:linear-gradient(135deg,#0D47A1,#1565C0);border:none;border-radius:11px;padding:13px;color:#fff;font-size:15px;font-weight:800;cursor:pointer">📧 Contact to Pay ₹29 — Lifetime</button>
   </div>
   <div style="padding:8px 12px;text-align:center;font-size:13px;font-weight:800;color:#90A4AE">— OR upgrade for more features —</div>
   <div class="card" style="border:2px solid #C49000">
@@ -326,7 +326,7 @@ textarea.inp{resize:none;height:72px;}
       <div style="font-size:13px;color:#90A4AE;margin-top:4px">All devices + Cloud backup + Gold theme</div>
       <div style="background:#FFFDE7;border-radius:100px;padding:6px 20px;display:inline-block;margin-top:8px;font-size:22px;font-weight:900;color:#C49000">₹299 / year</div>
     </div>
-    <button onclick="startPayment()" style="width:100%;background:linear-gradient(135deg,#7B5A00,#C49000);border:none;border-radius:11px;padding:13px;color:#fff;font-size:15px;font-weight:800;cursor:pointer">⭐ Upgrade to Premium</button>
+    <button onclick="contactToPay('Premium','₹299/year')" style="width:100%;background:linear-gradient(135deg,#7B5A00,#C49000);border:none;border-radius:11px;padding:13px;color:#fff;font-size:15px;font-weight:800;cursor:pointer">📧 Contact to Upgrade — Premium</button>
   </div>
   <div class="card" style="border:2px solid #43A047">
     <div style="text-align:center;margin-bottom:12px">
@@ -335,7 +335,7 @@ textarea.inp{resize:none;height:72px;}
       <div style="font-size:13px;color:#90A4AE;margin-top:4px">Head + 3 members + Green theme</div>
       <div style="background:#F1F8E9;border-radius:100px;padding:6px 20px;display:inline-block;margin-top:8px;font-size:22px;font-weight:900;color:#2E7D32">₹499 / year</div>
     </div>
-    <button onclick="startFamilyPayment()" style="width:100%;background:linear-gradient(135deg,#2E7D32,#43A047);border:none;border-radius:11px;padding:13px;color:#fff;font-size:15px;font-weight:800;cursor:pointer">👨‍👩‍👧 Go Family Premium</button>
+    <button onclick="contactToPay('Family Premium','₹499/year')" style="width:100%;background:linear-gradient(135deg,#2E7D32,#43A047);border:none;border-radius:11px;padding:13px;color:#fff;font-size:15px;font-weight:800;cursor:pointer">📧 Contact to Go Family Premium</button>
   </div>
   <div style="padding:12px;text-align:center;font-size:11px;color:#90A4AE">Your data is safe and will not be deleted</div>
 </div>
@@ -382,7 +382,7 @@ textarea.inp{resize:none;height:72px;}
     </div>
   </div>
   <div style="padding:0 12px 12px">
-    <button onclick="startFamilyPayment()" style="width:100%;background:linear-gradient(135deg,#2E7D32,#43A047);border:none;border-radius:11px;padding:15px;color:#fff;font-size:16px;font-weight:800;cursor:pointer">👨‍👩‍👧 Upgrade to Family — ₹499/year</button>
+    <button onclick="contactToPay('Family Premium','₹499/year')" style="width:100%;background:linear-gradient(135deg,#2E7D32,#43A047);border:none;border-radius:11px;padding:15px;color:#fff;font-size:16px;font-weight:800;cursor:pointer">📧 Contact to Upgrade — Family ₹499/year</button>
     <button class="btn-sec" onclick="goBack()" style="width:100%;margin-top:8px;text-align:center">Maybe later</button>
   </div>
 </div>
@@ -673,15 +673,26 @@ var PREMIUM_PRICE=29900;
 var FAMILY_PRICE=49900;
 var FREE_PRICE=2900;
 
+// Online checkout isn't hooked up to a live payout account yet — route
+// upgrade requests to email so payment can be arranged directly instead.
+function contactToPay(planName,price){
+  var name=(state.profile&&state.profile.name)||'';
+  var email=(state.user&&state.user.email)||'';
+  var subject=encodeURIComponent('Mera Hisaab — '+planName+' upgrade');
+  var body=encodeURIComponent('Name: '+name+'\nEmail: '+email+'\nPlan requested: '+planName+' ('+price+')\n\nPlease share payment details.');
+  window.location.href='mailto:vkvcoder.support@gmail.com?subject='+subject+'&body='+body;
+}
+
 // ── TRIAL LOGIC ──
 function getTrialDaysLeft(){
   if(!state.profile||state.profile.plan!=='free')return 999;
   var since=state.profile.trial_started_at||state.profile.created_at;
-  if(!since)return 30;
+  var trialLen=30+(state.profile.trial_extended_days||0);
+  if(!since)return trialLen;
   var start=new Date(since);
   var now=new Date();
   var daysPassed=Math.floor((now-start)/(1000*60*60*24));
-  return Math.max(0,30-daysPassed);
+  return Math.max(0,trialLen-daysPassed);
 }
 function isTrialExpired(){return getPlan()==='free'&&getTrialDaysLeft()<=0;}
 function isTrialActive(){return getPlan()==='free'&&getTrialDaysLeft()>0;}
