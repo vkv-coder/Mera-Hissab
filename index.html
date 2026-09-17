@@ -856,7 +856,10 @@ async function doEmailLogin(){
   }
 }
 async function loadOrCreateProfile(name,mobile){
-  var{data}=await sb.from('mh_users').select('*').eq('id',state.user.id).single();
+  var{data,error}=await sb.from('mh_users').select('*').eq('id',state.user.id).single();
+  if(error&&error.code!=='PGRST116'){
+    throw new Error('Could not check your profile: '+error.message);
+  }
   if(data){
     if(name&&name.trim()&&name.trim()!==data.name){
       await sb.from('mh_users').update({name:name.trim()}).eq('id',state.user.id);
