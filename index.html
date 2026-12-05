@@ -889,6 +889,9 @@ async function loadAllData(){
     sb.from('mh_reminders').select('*').eq('user_id',uid),
     sb.from('mh_emis').select('*').eq('user_id',uid)
   ]);
+  if(accs.error||txns.error||rems.error||emis.error){
+    showToast('Could not load your data. Please check your connection and try again.','error');
+  }
   state.accounts=accs.data||[];
   state.transactions=txns.data||[];
   state.reminders=rems.data||[];
