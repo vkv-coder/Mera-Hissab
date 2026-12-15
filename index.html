@@ -1294,7 +1294,9 @@ async function saveEmi(){
   var today=new Date();var startYM=today.getFullYear()+'-'+(today.getMonth()+1<10?'0':'')+(today.getMonth()+1);
   var emi={id:'e'+Date.now(),user_id:u.id,name:name,amount:amt,due_day:day,active:true,start_ym:startYM};
   var rem={id:'r'+Date.now(),user_id:u.id,name:name,amount:amt,due_day:day,active:true};
-  await Promise.all([sb.from('mh_emis').insert(emi),sb.from('mh_reminders').insert(rem)]);
+  var results=await Promise.all([sb.from('mh_emis').insert(emi),sb.from('mh_reminders').insert(rem)]);
+  var errRes=results.find(function(r){return r.error;});
+  if(errRes){showToast('Error: '+errRes.error.message,'error');return;}
   state.emis.unshift(emi);state.reminders.unshift(rem);
   showToast('EMI added! ☁️');toggleAddEmi();renderEmi();renderHome();
 }
@@ -1316,7 +1318,9 @@ async function confirmPayEmi(){
   if(!state.emiPayments)state.emiPayments={};state.emiPayments[key]=accId;
   await applyBalanceDB(accId,-e.amount);
   var txn={id:Date.now(),user_id:u.id,date:todayStr(),from_account_id:accId,amount:-e.amount,is_transfer:false,is_investment:false,main_cat:'Personal',sub_cat:e.name+' EMI',note:'EMI paid '+ym};
-  await Promise.all([sb.from('mh_payments').upsert({id:key,user_id:u.id,ref_id:eid,month_key:ym,paid_from:accId}),sb.from('mh_transactions').insert(txn)]);
+  var payResults=await Promise.all([sb.from('mh_payments').upsert({id:key,user_id:u.id,ref_id:eid,month_key:ym,paid_from:accId}),sb.from('mh_transactions').insert(txn)]);
+  var payErrRes=payResults.find(function(r){return r.error;});
+  if(payErrRes){showToast('Error: '+payErrRes.error.message,'error');return;}
   state.transactions.unshift(txn);
   closeModal('payEmiModal');showToast(e.name+' paid! ☁️');renderEmi();renderHome();
 }
