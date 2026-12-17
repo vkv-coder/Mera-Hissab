@@ -160,6 +160,8 @@ textarea.inp{resize:none;height:72px;}
 @keyframes spin{to{transform:rotate(360deg);}}
 .fade{animation:fadeUp 0.25s ease;}
 .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block;}
+.app-footer{text-align:center;font-size:11px;color:#90A4AE;padding:16px 20px 22px;line-height:1.7;}
+.app-footer a{color:#1565C0;font-weight:700;text-decoration:none;}
 </style>
 </head>
 <body>
@@ -249,7 +251,7 @@ textarea.inp{resize:none;height:72px;}
       <b>1. Sign in with your email</b> — first time creates your account instantly, no approval needed.<br/>
       <b>2. You get a 30-day free trial</b> automatically. After that, choose ₹29 one-time (lifetime, this device), ₹299/year Premium (all devices + cloud), or ₹499/year Family Premium (head + 3 members).<br/>
       <b>3. Track accounts, transactions, EMIs, reminders</b> — everything syncs to the cloud automatically.<br/><br/>
-      Questions? Contact <a href="mailto:vkvcoder.support@gmail.com" style="color:#1565C0;font-weight:700">vkvcoder.support@gmail.com</a>
+      Questions? Contact <a href="mailto:info.anyapps@gmail.com" style="color:#1565C0;font-weight:700">info.anyapps@gmail.com</a>
     </div>
   </div>
 </div>
@@ -626,7 +628,7 @@ textarea.inp{resize:none;height:72px;}
       • <strong>Export:</strong> Download your data as CSV/PDF anytime<br/>
       • <strong>Delete:</strong> Request complete deletion anytime<br/>
       • <strong>Portability:</strong> Your data belongs to you<br/><br/>
-      For any support, queries or account deletion, contact: <strong>vkvcoder.support@gmail.com</strong>
+      For any support, queries or account deletion, contact: <strong>info.anyapps@gmail.com</strong>
     </div>
   </div>
   <div class="card">
@@ -661,10 +663,12 @@ textarea.inp{resize:none;height:72px;}
     <div class="card-title">Support</div>
     <div style="font-size:13px;color:#546E7A;line-height:1.8">
       💬 Need help? We're here!<br/>
-      <a href="mailto:vkvcoder.support@gmail.com" style="color:#1565C0;font-weight:800;text-decoration:none">📧 vkvcoder.support@gmail.com</a>
+      <a href="mailto:info.anyapps@gmail.com" style="color:#1565C0;font-weight:800;text-decoration:none">📧 info.anyapps@gmail.com</a>
     </div>
   </div>
 </div>
+
+<div class="app-footer">Powered by <a href="https://anyapps.in" target="_blank">AnyApps</a> &middot; <a href="javascript:void(0)" onclick="go('s-privacy')">Privacy Policy</a> &middot; Support: <a href="mailto:info.anyapps@gmail.com">info.anyapps@gmail.com</a></div>
 
 </div><!-- #app -->
 
@@ -682,7 +686,7 @@ function contactToPay(planName,price){
   var email=(state.user&&state.user.email)||'';
   var subject=encodeURIComponent('Mera Hisaab — '+planName+' upgrade');
   var body=encodeURIComponent('Name: '+name+'\nEmail: '+email+'\nPlan requested: '+planName+' ('+price+')\n\nPlease share payment details.');
-  window.location.href='mailto:vkvcoder.support@gmail.com?subject='+subject+'&body='+body;
+  window.location.href='mailto:info.anyapps@gmail.com?subject='+subject+'&body='+body;
 }
 
 // ── TRIAL LOGIC ──
@@ -1175,10 +1179,10 @@ function renderHome(){
     '<div class="mi" onclick="go(\'s-reminders\')"><div class="mi-icon" style="background:#FFF8E1">🔔</div><div style="flex:1"><div class="mi-title">EMI &amp; Reminders</div><div class="mi-sub">'+remSubText+'</div></div>'+(dueCount>0?'<div class="mi-badge">'+dueCount+' Due</div>':'<div class="mi-arrow">&rsaquo;</div>')+'</div>'+
     '<div class="mi" onclick="go(\'s-loans\')"><div class="mi-icon" style="background:#FFF3E0">🤝</div><div style="flex:1"><div class="mi-title">Loans &amp; Lendings</div><div class="mi-sub">'+(state.loans||[]).filter(function(l){return !l.settled;}).length+' active</div></div><div class="mi-arrow">&rsaquo;</div></div>'+
     (isFamilyHead()?'<div class="mi" onclick="go(\'s-family\')"><div class="mi-icon" style="background:#E8F5E9">👨‍👩‍👧</div><div style="flex:1"><div class="mi-title">Manage Family</div><div class="mi-sub">Add &amp; view members</div></div><div class="mi-arrow">&rsaquo;</div></div>':'')+
-    '<a href="mailto:vkvcoder.support@gmail.com" style="text-decoration:none;display:block;margin:0 12px 8px">'+
+    '<a href="mailto:info.anyapps@gmail.com" style="text-decoration:none;display:block;margin:0 12px 8px">'+
       '<div class="mi" style="margin:0;background:linear-gradient(135deg,#E3F2FD,#BBDEFB)">'+
         '<div class="mi-icon" style="background:#fff">💬</div>'+
-        '<div style="flex:1"><div class="mi-title" style="color:#1565C0">Support</div><div class="mi-sub">vkvcoder.support@gmail.com</div></div>'+
+        '<div style="flex:1"><div class="mi-title" style="color:#1565C0">Support</div><div class="mi-sub">info.anyapps@gmail.com</div></div>'+
         '<div class="mi-arrow" style="color:#1565C0">&rsaquo;</div>'+
       '</div>'+
     '</a>'+
