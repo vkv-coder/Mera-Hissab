@@ -894,7 +894,7 @@ async function loadAllData(){
     sb.from('mh_emis').select('*').eq('user_id',uid)
   ]);
   if(accs.error||txns.error||rems.error||emis.error){
-    showToast('Could not load your data. Please check your connection and try again.','error');
+    throw new Error('Could not load your data. Please check your connection and try again.');
   }
   state.accounts=accs.data||[];
   state.transactions=txns.data||[];
@@ -1695,10 +1695,17 @@ window.onload=async function(){
     document.getElementById('splash').style.display='none';
     if(session&&session.user){
       state.user=session.user;
-      await loadOrCreateProfile('');
-      await loadAllData();
-      go('s-home',true);
-      showToast('Welcome back, '+state.profile.name+'! ☁️');
+      try{
+        await loadOrCreateProfile('');
+        await loadAllData();
+        go('s-home',true);
+        showToast('Welcome back, '+state.profile.name+'! ☁️');
+      }catch(e){
+        document.getElementById('splash').innerHTML='<div class="splash-logo">⚠️</div>'+
+          '<div style="font-size:15px;font-weight:700;color:#fff;margin-top:14px;text-align:center;padding:0 20px">Could not load your data.<br>'+e.message+'</div>'+
+          '<button onclick="location.reload()" style="margin-top:18px;background:#fff;color:#1B5E20;border:none;border-radius:10px;padding:10px 20px;font-weight:800;font-size:13px;cursor:pointer">Retry</button>';
+        document.getElementById('splash').style.display='flex';
+      }
     }else{
       go('s-login',true);
     }
@@ -1710,9 +1717,13 @@ window.onload=async function(){
       if(modal){openModal('resetPassModal');}
     }else if(event==='SIGNED_IN'&&session){
       state.user=session.user;
-      await loadOrCreateProfile('');
-      await loadAllData();
-      go('s-home',true);
+      try{
+        await loadOrCreateProfile('');
+        await loadAllData();
+        go('s-home',true);
+      }catch(e){
+        showToast('Could not load your data: '+e.message,'error');
+      }
     }
   });
 };
